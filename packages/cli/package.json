@@ -1,0 +1,29 @@
+{
+  "name": "envsafe",
+  "version": "0.1.0",
+  "description": "Secure environment variable sharing CLI",
+  "type": "module",
+  "bin": {
+    "envsafe": "./dist/index.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "bun build src/index.ts --outdir dist --target node",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@envsafe/shared": "*",
+    "commander": "^12.1.0",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "typescript": "5.9.2"
+  },
+  "keywords": ["env", "environment", "secrets", "share", "secure", "encryption"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/envsafe/envsafe"
+  }
+}

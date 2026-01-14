@@ -1,101 +1,49 @@
-import Image, { type ImageProps } from "next/image";
-import { Button } from "@repo/ui/button";
-import styles from "./page.module.css";
-
-type Props = Omit<ImageProps, "src"> & {
-  srcLight: string;
-  srcDark: string;
-};
-
-const ThemeImage = (props: Props) => {
-  const { srcLight, srcDark, ...rest } = props;
-
-  return (
-    <>
-      <Image {...rest} src={srcLight} className="imgLight" />
-      <Image {...rest} src={srcDark} className="imgDark" />
-    </>
-  );
-};
+import { Lock, Github } from "lucide-react";
+import { SecretForm } from "@/components/SecretForm";
+import { CommandBox } from "@/components/CommandBox";
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <ThemeImage
-          className={styles.logo}
-          srcLight="turborepo-dark.svg"
-          srcDark="turborepo-light.svg"
-          alt="Turborepo logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>apps/web/app/page.tsx</code>
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className={styles.ctas}>
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-border">
+        <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-6">
+          <div className="flex items-center gap-2">
+            <Lock className="h-6 w-6 text-primary" />
+            <span className="text-xl font-bold">envsafe</span>
+          </div>
           <a
-            className={styles.primary}
-            href="https://vercel.com/new/clone?demo-description=Learn+to+implement+a+monorepo+with+a+two+Next.js+sites+that+has+installed+three+local+packages.&demo-image=%2F%2Fimages.ctfassets.net%2Fe5382hct74si%2F4K8ZISWAzJ8X1504ca0zmC%2F0b21a1c6246add355e55816278ef54bc%2FBasic.png&demo-title=Monorepo+with+Turborepo&demo-url=https%3A%2F%2Fexamples-basic-web.vercel.sh%2F&from=templates&project-name=Monorepo+with+Turborepo&repository-name=monorepo-turborepo&repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fturborepo%2Ftree%2Fmain%2Fexamples%2Fbasic&root-directory=apps%2Fdocs&skippable-integrations=1&teamSlug=vercel&utm_source=create-turbo"
+            href="https://github.com/envsafe/envsafe"
             target="_blank"
             rel="noopener noreferrer"
+            className="flex items-center gap-2 text-sm text-muted transition-colors hover:text-foreground"
           >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://turborepo.dev/docs?utm_source"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
+            <Github className="h-4 w-4" />
+            GitHub
           </a>
         </div>
-        <Button appName="web" className={styles.secondary}>
-          Open alert
-        </Button>
+      </header>
+
+      <main className="flex flex-1 flex-col items-center justify-start px-6 py-16">
+        <div className="mb-12 w-full max-w-2xl text-center">
+          <h1 className="mb-4 text-4xl font-bold tracking-tight sm:text-5xl">
+            Share secrets <span className="text-primary">securely</span>
+          </h1>
+          <p className="text-lg text-muted">
+            Share .env files with end-to-end encryption.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <CommandBox command="npx envsafe share" />
+            <CommandBox command="npx envsafe pull [link]" />
+          </div>
+        </div>
+
+        <SecretForm />
       </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://vercel.com/templates?search=turborepo&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://turborepo.dev?utm_source=create-turbo"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to turborepo.dev →
-        </a>
+
+      <footer className="border-t border-border py-6">
+        <div className="mx-auto max-w-5xl px-6 text-center text-sm text-muted">
+          <p>© 2026 envsafe · <a href="https://github.com/envsafe/envsafe#self-hosting" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Self-host your own</a> · <a href="https://github.com/envsafe/envsafe/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">MIT License</a></p>
+        </div>
       </footer>
     </div>
   );

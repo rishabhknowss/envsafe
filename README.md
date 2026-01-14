@@ -1,135 +1,133 @@
-# Turborepo starter
+# envsafe
 
-This Turborepo starter is maintained by the Turborepo core team.
+Secure environment variable sharing with zero-knowledge encryption.
 
-## Using this example
+## Features
 
-Run the following command:
+- **Zero-Knowledge Encryption**: All encryption happens client-side. Your secrets never touch our servers in plaintext.
+- **AES-256-GCM**: Military-grade encryption with authenticated encryption.
+- **Link Expiration**: Auto-expire secrets after 1 hour, 24 hours, or never.
+- **View Limits**: Limit how many times a secret can be viewed.
+- **View Once**: Self-destruct links after one view.
+- **CLI Tool**: Share secrets directly from your terminal.
+- **Self-Hostable**: Run your own instance with Docker.
 
-```sh
-npx create-turbo@latest
+## Quick Start
+
+### Web
+
+Visit [envsafe.space](https://envsafe.space), paste your secrets, and get a shareable link.
+
+### CLI
+
+```bash
+# Share a .env file
+npx envsafe share
+
+# Share a specific file
+npx envsafe share .env.local
+
+# Share with options
+npx envsafe share --expires 1h --viewonce
+
+# Download a shared secret
+npx envsafe pull https://envsafe.space/s/abc123#key
 ```
 
-## What's inside?
+## CLI Options
 
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
+### share
 
 ```
-cd my-turborepo
+Usage: envsafe share [options] [file]
 
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
+Share an .env file securely
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+Arguments:
+  file                     Path to the .env file (default: ".env")
+
+Options:
+  -e, --expires <time>     Expiration time: 1h, 24h, never (default: "24h")
+  -o, --viewonce           View once (single view)
+  -v, --views <number>     Maximum number of views
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### pull
 
 ```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+Usage: envsafe pull [options] <url>
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+Download and decrypt a shared secret
+
+Arguments:
+  url                      The envsafe share URL
+
+Options:
+  -o, --output <file>      Output file path
 ```
 
-### Develop
+## Self-Hosting
 
-To develop all apps and packages, run the following command:
+### Docker Compose
 
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+```bash
+git clone https://github.com/envsafe/envsafe
+cd envsafe
+docker compose up -d
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+The app will be available at `http://localhost:3000`.
 
+### Environment Variables
+
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST URL | Yes |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST Token | Yes |
+
+## How It Works
+
+1. You paste your `.env` content
+2. Your browser generates a random 256-bit encryption key
+3. Content is encrypted with AES-256-GCM in your browser
+4. Only the encrypted data is sent to the server
+5. You get a URL like `https://envsafe.space/s/abc123#key`
+6. The `#key` part (fragment) is never sent to the server
+7. Recipients decrypt in their browser using the key from the URL
+
+## Security
+
+- **Client-side encryption**: Server never sees plaintext
+- **AES-256-GCM**: Authenticated encryption prevents tampering
+- **Key in URL fragment**: Never sent to server
+- **Rate limiting**: Prevents abuse
+- **CSP headers**: Prevents XSS attacks
+- **Auto-expiration**: Secrets are automatically deleted
+
+## Tech Stack
+
+- **Frontend**: Next.js 15, React 19, Tailwind CSS
+- **Backend**: Next.js API Routes
+- **Database**: Upstash Redis
+- **CLI**: Bun, Commander.js
+- **Encryption**: Web Crypto API / Node.js crypto
+
+## Development
+
+```bash
+# Install dependencies
+bun install
+
+# Run development server
+bun run dev
+
+# Build
+bun run build
+
+# Build CLI
+bun run --cwd packages/cli build
 ```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+## License
 
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+MIT
